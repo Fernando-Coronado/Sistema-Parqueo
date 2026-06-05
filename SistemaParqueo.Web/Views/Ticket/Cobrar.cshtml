@@ -1,0 +1,35 @@
+@{
+    ViewData["Title"] = "Cobrar Ticket";
+}
+
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card shadow-lg border-0 rounded-lg">
+                <div class="card-header bg-warning text-dark text-center py-3">
+                    <h4 class="font-weight-light mb-0">💰 Cobrar y Registrar Salida</h4>
+                </div>
+                <div class="card-body p-4">
+                    <form>
+                        <div class="mb-4">
+                            <label class="form-label fw-bold">Número o ID del Ticket</label>
+                            <div class="input-group input-group-lg">
+                                <input type="number" class="form-control" placeholder="Ej. 105" required />
+                                <button class="btn btn-primary" type="button">Buscar</button>
+                            </div>
+                        </div>
+
+                        <div class="bg-light p-3 rounded mb-3 border text-center">
+                            <span class="text-muted d-block">Monto a Pagar</span>
+                            <h2 class="text-success m-0 fw-bold">Q 0.00</h2>
+                        </div>
+
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-dark btn-lg" disabled>Procesar Pago</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

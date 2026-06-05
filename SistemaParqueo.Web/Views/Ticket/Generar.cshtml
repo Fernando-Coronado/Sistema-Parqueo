@@ -1,0 +1,36 @@
+@{
+    ViewData["Title"] = "Generar Ticket";
+}
+
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card shadow-lg border-0 rounded-lg">
+                <div class="card-header bg-primary text-white text-center py-3">
+                    <h4 class="font-weight-light mb-0">🎟️ Registrar Entrada de Vehículo</h4>
+                </div>
+                <div class="card-body p-4">
+                    <form>
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Número de Placa</label>
+                            <input type="text" class="form-control form-control-lg text-uppercase" placeholder="Ej. P-123ABC" required />
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Tipo de Vehículo</label>
+                            <select class="form-select form-select-lg">
+                                <option value="Automovil">Automóvil / Carro</option>
+                                <option value="Motocicleta">Motocicleta</option>
+                                <option value="Camioneta">Camioneta / SUV</option>
+                            </select>
+                        </div>
+
+                        <div class="d-grid gap-2 mt-4">
+                            <button type="submit" class="btn btn-success btn-lg">Imprimir y Generar Ticket</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
