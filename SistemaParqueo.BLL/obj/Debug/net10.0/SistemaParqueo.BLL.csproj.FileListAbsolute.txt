@@ -1,0 +1,16 @@
+/workspaces/Sistema-Parqueo/SistemaParqueo.BLL/bin/Debug/net10.0/SistemaParqueo.BLL.deps.json
+/workspaces/Sistema-Parqueo/SistemaParqueo.BLL/bin/Debug/net10.0/SistemaParqueo.BLL.dll
+/workspaces/Sistema-Parqueo/SistemaParqueo.BLL/bin/Debug/net10.0/SistemaParqueo.BLL.pdb
+/workspaces/Sistema-Parqueo/SistemaParqueo.BLL/bin/Debug/net10.0/SistemaParqueo.DAL.dll
+/workspaces/Sistema-Parqueo/SistemaParqueo.BLL/bin/Debug/net10.0/SistemaParqueo.DAL.pdb
+/workspaces/Sistema-Parqueo/SistemaParqueo.BLL/obj/Debug/net10.0/SistemaParqueo.BLL.csproj.AssemblyReference.cache
+/workspaces/Sistema-Parqueo/SistemaParqueo.BLL/obj/Debug/net10.0/SistemaParqueo.BLL.GeneratedMSBuildEditorConfig.editorconfig
+/workspaces/Sistema-Parqueo/SistemaParqueo.BLL/obj/Debug/net10.0/SistemaParqueo.BLL.AssemblyInfoInputs.cache
+/workspaces/Sistema-Parqueo/SistemaParqueo.BLL/obj/Debug/net10.0/SistemaParqueo.BLL.AssemblyInfo.cs
+/workspaces/Sistema-Parqueo/SistemaParqueo.BLL/obj/Debug/net10.0/SistemaParqueo.BLL.csproj.CoreCompileInputs.cache
+/workspaces/Sistema-Parqueo/SistemaParqueo.BLL/obj/Debug/net10.0/SistemaParqueo.BLL.sourcelink.json
+/workspaces/Sistema-Parqueo/SistemaParqueo.BLL/obj/Debug/net10.0/SistemaP.DDC3FA28.Up2Date
+/workspaces/Sistema-Parqueo/SistemaParqueo.BLL/obj/Debug/net10.0/SistemaParqueo.BLL.dll
+/workspaces/Sistema-Parqueo/SistemaParqueo.BLL/obj/Debug/net10.0/refint/SistemaParqueo.BLL.dll
+/workspaces/Sistema-Parqueo/SistemaParqueo.BLL/obj/Debug/net10.0/SistemaParqueo.BLL.pdb
+/workspaces/Sistema-Parqueo/SistemaParqueo.BLL/obj/Debug/net10.0/ref/SistemaParqueo.BLL.dll

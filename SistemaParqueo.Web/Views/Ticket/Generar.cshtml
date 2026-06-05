@@ -5,23 +5,39 @@
 <div class="container mt-5">
     <div class="row justify-content-center">
         <div class="col-md-6">
+            
+            @if (TempData["Success"] != null)
+            {
+                <div class="alert alert-success alert-dismissible fade show text-center fw-bold" role="alert">
+                    🎉 @TempData["Success"]
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            }
+            @if (TempData["Error"] != null)
+            {
+                <div class="alert alert-danger alert-dismissible fade show text-center" role="alert">
+                    ❌ @TempData["Error"]
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            }
+
             <div class="card shadow-lg border-0 rounded-lg">
                 <div class="card-header bg-primary text-white text-center py-3">
                     <h4 class="font-weight-light mb-0">🎟️ Registrar Entrada de Vehículo</h4>
                 </div>
                 <div class="card-body p-4">
-                    <form>
+                    <form asp-controller="Ticket" asp-action="Generar" method="POST">
                         <div class="mb-3">
                             <label class="form-label fw-bold">Número de Placa</label>
-                            <input type="text" class="form-control form-control-lg text-uppercase" placeholder="Ej. P-123ABC" required />
+                            <input type="text" name="placa" class="form-control form-control-lg text-uppercase" placeholder="Ej. P123ABC" required autocomplete="off" />
                         </div>
                         
                         <div class="mb-3">
                             <label class="form-label fw-bold">Tipo de Vehículo</label>
-                            <select class="form-select form-select-lg">
-                                <option value="Automovil">Automóvil / Carro</option>
-                                <option value="Motocicleta">Motocicleta</option>
-                                <option value="Camioneta">Camioneta / SUV</option>
+                            <select name="tipoVehiculoId" class="form-select form-select-lg">
+                                <option value="1">Automóvil / Carro (Q10/hr)</option>
+                                <option value="2">Motocicleta (Q5/hr)</option>
+                                <option value="3">Camioneta / SUV (Q10/hr)</option>
                             </select>
                         </div>
 

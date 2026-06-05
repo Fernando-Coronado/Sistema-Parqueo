@@ -1,8 +1,66 @@
-﻿@{
-    ViewData["Title"] = "Home Page";
+﻿@model List<SistemaParqueo.DAL.Models.Ticket>
+@{
+    ViewData["Title"] = "Panel de Control";
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+<div class="container mt-4">
+    <div class="row bg-light p-4 rounded shadow-sm border mb-4 text-center">
+        <h1 class="display-5 text-primary fw-bold">⚡ Control de Parqueo</h1>
+        <p class="lead text-muted mb-0">Universidad Mesoamericana - Gestión de Operaciones en Tiempo Real</p>
+    </div>
+
+    <div class="row mb-3">
+        <div class="col d-flex justify-content-between align-items-center">
+            <h4 class="text-secondary mb-0">📌 Últimos 10 Vehículos Registrados</h4>
+            <a asp-controller="Ticket" asp-action="Generar" class="btn btn-success fw-bold">+ Registrar Nueva Entrada</a>
+        </div>
+    </div>
+
+    <div class="card shadow border-0">
+        <div class="card-body p-0">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-primary text-white">
+                    <tr>
+                        <th>Código Ticket</th>
+                        <th>Placa</th>
+                        <th>Fecha de Ingreso</th>
+                        <th>Estado Actual</th>
+                        <th class="text-center">Acción Directa</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var ticket in Model)
+                    {
+                        <tr>
+                            <td class="fw-bold text-dark">🎫 @ticket.CodigoUnico</td>
+                            <td class="text-uppercase font-monospace fw-bold">@ticket.PlacaVehiculo</td>
+                            <td>@ticket.FechaEntrada.ToString("dd/MM/yyyy")</td>
+                            <td>
+                                @if (ticket.Estado == "Activo")
+                                {
+                                    <span class="badge bg-warning text-dark px-3 py-2">🚗 Adentro (Activo)</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-success px-3 py-2">✅ Cobrado (Q @ticket.MontoCobrado.ToString("F2"))</span>
+                                }
+                            </td>
+                            <td class="text-center">
+                                @if (ticket.Estado == "Activo")
+                                {
+                                    <a asp-controller="Ticket" asp-action="Cobrar" asp-route-codigo="@ticket.CodigoUnico" class="btn btn-sm btn-outline-danger fw-bold">
+                                        💰 Ir a Cobrar
+                                    </a>
+                                }
+                                else
+                                {
+                                    <button class="btn btn-sm btn-light text-muted" disabled>Finalizado</button>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
 </div>

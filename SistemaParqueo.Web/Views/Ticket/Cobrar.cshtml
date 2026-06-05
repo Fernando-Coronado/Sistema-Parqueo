@@ -1,33 +1,70 @@
 @{
     ViewData["Title"] = "Cobrar Ticket";
+    var ticket = ViewBag.TicketEncontrado as SistemaParqueo.DAL.Models.Ticket;
+    decimal? monto = ViewBag.MontoTotal as decimal?;
+    double? horas = ViewBag.Horas as double?;
 }
 
 <div class="container mt-5">
     <div class="row justify-content-center">
         <div class="col-md-6">
+
+            @if (TempData["Success"] != null)
+            {
+                <div class="alert alert-success text-center fw-bold">
+                    ✅ @TempData["Success"]
+                </div>
+            }
+            @if (TempData["Error"] != null)
+            {
+                <div class="alert alert-danger text-center">
+                    ❌ @TempData["Error"]
+                </div>
+            }
+
             <div class="card shadow-lg border-0 rounded-lg">
                 <div class="card-header bg-warning text-dark text-center py-3">
                     <h4 class="font-weight-light mb-0">💰 Cobrar y Registrar Salida</h4>
                 </div>
                 <div class="card-body p-4">
-                    <form>
-                        <div class="mb-4">
-                            <label class="form-label fw-bold">Número o ID del Ticket</label>
-                            <div class="input-group input-group-lg">
-                                <input type="number" class="form-control" placeholder="Ej. 105" required />
-                                <button class="btn btn-primary" type="button">Buscar</button>
-                            </div>
-                        </div>
-
-                        <div class="bg-light p-3 rounded mb-3 border text-center">
-                            <span class="text-muted d-block">Monto a Pagar</span>
-                            <h2 class="text-success m-0 fw-bold">Q 0.00</h2>
-                        </div>
-
-                        <div class="d-grid gap-2">
-                            <button type="submit" class="btn btn-dark btn-lg" disabled>Procesar Pago</button>
+                    
+                    <form asp-controller="Ticket" asp-action="Cobrar" method="GET" class="mb-4">
+                        <label class="form-label fw-bold">Ingrese Código del Ticket</label>
+                        <div class="input-group input-group-lg">
+                            <input type="text" name="codigo" class="form-control text-uppercase" placeholder="Ej. A4F92B" value="@(ticket?.CodigoUnico)" required autocomplete="off" />
+                            <button class="btn btn-primary" type="submit">Buscar Ticket</button>
                         </div>
                     </form>
+
+                    @if (ticket != null)
+                    {
+                        <div class="bg-light p-3 rounded mb-3 border">
+                            <p class="mb-1"><strong>Placa:</strong> <span class="text-primary fw-bold">@ticket.PlacaVehiculo</span></p>
+                            <p class="mb-1"><strong>Fecha Entrada:</strong> @ticket.FechaEntrada.ToString("dd/MM/yyyy")</p>
+                            <p class="mb-1"><strong>Hora Entrada:</strong> @ticket.HoraEntrada.ToString(@"hh\:mm\:ss")</p>
+                            <p class="mb-0"><strong>Tiempo Calculado:</strong> @horas hora(s)</p>
+                        </div>
+
+                        <div class="bg-light p-3 rounded mb-4 border text-center">
+                            <span class="text-muted d-block fw-bold">Monto Total a Pagar</span>
+                            <h2 class="text-success m-0 fw-bold">Q @monto?.ToString("F2")</h2>
+                        </div>
+
+                        <form asp-controller="Ticket" asp-action="ProcesarPago" method="POST">
+                            <input type="hidden" name="codigoTicket" value="@ticket.CodigoUnico" />
+                            <input type="hidden" name="montoCobrar" value="@monto" />
+                            
+                            <div class="d-grid gap-2">
+                                <button type="submit" class="btn btn-dark btn-lg">Procesar Pago y Abrir Talanquera</button>
+                            </div>
+                        </form>
+                    }
+                    else
+                    {
+                        <div class="text-center text-muted py-4">
+                            <p class="mb-0">Ingrese un ticket válido para calcular el monto.</p>
+                        </div>
+                    }
                 </div>
             </div>
         </div>

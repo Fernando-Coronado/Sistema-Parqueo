@@ -1,24 +1,21 @@
-using System.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
-using SistemaParqueo.Web.Models;
+using SistemaParqueo.DAL.Repositories;
 
 namespace SistemaParqueo.Web.Controllers;
 
 public class HomeController : Controller
 {
+    private readonly TicketRepository _ticketRepository;
+
+    public HomeController(TicketRepository ticketRepository)
+    {
+        _ticketRepository = ticketRepository;
+    }
+
     public IActionResult Index()
     {
-        return View();
-    }
-
-    public IActionResult Privacy()
-    {
-        return View();
-    }
-
-    [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
-    public IActionResult Error()
-    {
-        return View(new ErrorViewModel { RequestId = Activity.Current?.Id ?? HttpContext.TraceIdentifier });
+        // Traemos la lista de los últimos 10 vehículos en tiempo real de la DB
+        var recientes = _ticketRepository.ObtenerRecientes();
+        return View(recientes);
     }
 }

@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="SistemaParqueo.BLL/SistemaParqueo.BLL.csproj" />
+  <Project Path="SistemaParqueo.DAL/SistemaParqueo.DAL.csproj" />
+  <Project Path="SistemaParqueo.Web/SistemaParqueo.Web.csproj" />
+</Solution>
