@@ -30,24 +30,30 @@
                             <li class="nav-item">
                                 <a class="nav-link text-white" asp-controller="Ticket" asp-action="Cobrar"><i class="bi bi-cash-coin"></i> Cobrar Ticket</a>
                             </li>
+                            @* CORRECCIÓN: Apuntando al controlador Reporte y acción Index *@
                             <li class="nav-item">
-                                <a class="nav-link text-white" asp-controller="Usuario" asp-action="Index"><i class="bi bi-people"></i> Usuarios</a>
+                                <a class="nav-link text-white" asp-controller="Reporte" asp-action="Index"><i class="bi bi-file-earmark-bar-graph"></i> Reportes</a>
                             </li>
-                            <li class="nav-item">
-                                <a class="nav-link text-white" asp-controller="Ticket" asp-action="Reporte"><i class="bi bi-file-earmark-bar-graph"></i> Reportes</a>
-                            </li>
-                            <li class="nav-item">
-    <a class="nav-link text-white" asp-area="" asp-controller="Tarifa" asp-action="Index">
-        ⚙️ Tarifas y Precios
-    </a>
-</li>
+
+                            @* 🔒 SECCIÓN EXCLUSIVA PARA EL USUARIO ADMIN *@
+                            @if (User.Identity.Name?.ToLower() == "admin")
+                            {
+                                <li class="nav-item">
+                                    <a class="nav-link text-white" asp-controller="Usuario" asp-action="Index"><i class="bi bi-people"></i> Usuarios</a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link text-white" asp-area="" asp-controller="Tarifa" asp-action="Index">
+                                        <i class="bi bi-gear"></i> Tarifas y Precios
+                                    </a>
+                                </li>
+                            }
                         }
                     </ul>
                     <ul class="navbar-nav">
                         @if (User.Identity != null && User.Identity.IsAuthenticated)
                         {
                             <li class="nav-item">
-                                <span class="navbar-text text-warning me-3"><i class="bi bi-user"></i> Hola, @User.Identity.Name</span>
+                                <span class="navbar-text text-warning me-3"><i class="bi bi-person-circle"></i> Hola, @User.Identity.Name</span>
                             </li>
                             <li class="nav-item">
                                 <a class="btn btn-outline-danger btn-sm" asp-controller="Auth" asp-action="Logout">Salir</a>
@@ -72,7 +78,7 @@
 
     <footer class="footer text-muted text-center mt-5 pt-3 border-top">
         <div class="container">
-            &copy; 2026 - Universidad Mesoamericana - Ingeniería de Software [cite: 16]
+            &copy; 2026 - Universidad Mesoamericana - Ingeniería de Software
         </div>
     </footer>
 

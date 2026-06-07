@@ -1,39 +1,73 @@
+using System;
+using System.Collections.Generic;
 using Microsoft.AspNetCore.Mvc;
-using SistemaParqueo.DAL.Repositories;
+using SistemaParqueo.BLL.Services;
+using SistemaParqueo.DAL.Models;
 
-namespace SistemaParqueo.Web.Controllers;
-
-public class ReporteController : Controller
+namespace SistemaParqueo.Web.Controllers
 {
-    private readonly TicketRepository _ticketRepository;
-
-    public ReporteController(TicketRepository ticketRepository)
+    public class ReporteController : Controller
     {
-        _ticketRepository = ticketRepository;
-    }
+        private readonly TicketService _ticketService;
+        private readonly TarifaService _tarifaService;
 
-    [HttpGet]
-    public IActionResult Index(DateTime? inicio, DateTime? fin)
-    {
-        // Si no mandan fechas, predeterminamos el día de hoy
-        DateTime fechaInicio = inicio ?? DateTime.Today;
-        DateTime fechaFin = fin ?? DateTime.Today;
-
-        // Extraemos los tickets usando tu método del repositorio
-        var listaTickets = _ticketRepository.ObtenerReporteFechas(fechaInicio, fechaFin);
-
-        // Sumamos todos los montos cobrados en este rango
-        decimal totalRecaudado = 0;
-        foreach (var t in listaTickets)
+        public ReporteController(TicketService ticketService, TarifaService tarifaService)
         {
-            totalRecaudado += t.MontoCobrado;
+            _ticketService = ticketService;
+            _tarifaService = tarifaService;
         }
 
-        // Enviamos los datos calculados a la pantalla
-        ViewBag.Total = totalRecaudado;
-        ViewBag.Inicio = fechaInicio.ToString("yyyy-MM-dd");
-        ViewBag.Fin = fechaFin.ToString("yyyy-MM-dd");
+        [HttpGet]
+        public IActionResult Index(DateTime? fechaInicio, DateTime? fechaFin)
+        {
+            if (User.Identity?.IsAuthenticated != true) return RedirectToAction("Login", "Auth");
 
-        return View(listaTickets);
+            DateTime inicio = fechaInicio ?? DateTime.Today;
+            DateTime fin = fechaFin ?? DateTime.Today;
+            DateTime finCompleto = fin.Date.AddHours(23).AddMinutes(59).AddSeconds(59);
+
+            List<Ticket> listaTickets = _ticketService.ConsultarReporteFechas(inicio, finCompleto);
+
+            decimal totalGanado = 0;
+            int totalVehiculos = 0;
+            int carrosCobrados = 0;
+            int motosCobradas = 0;
+
+            foreach (var t in listaTickets)
+            {
+                if (t.Estado != null)
+                {
+                    string estadoMinuscula = t.Estado.ToLower();
+
+                    // SOLUCCIÓN CRÍTICA: En lugar de buscar igualdad exacta, verificamos si CONTIENE la palabra de cobro
+                    // Esto solucionará el problema si guardas "Cobrado (Q 10.00)" en la base de datos.
+                    if (estadoMinuscula.Contains("cobrado") || estadoMinuscula.Contains("finalizado"))
+                    {
+                        totalGanado += t.MontoCobrado;
+                        totalVehiculos++;
+
+                        // 1 = Automóvil, 2 = Motocicleta según tu DB
+                        if (t.TipoVehiculoId == 1) 
+                        {
+                            carrosCobrados++;
+                        }
+                        else if (t.TipoVehiculoId == 2) 
+                        {
+                            motosCobradas++;
+                        }
+                    }
+                }
+            }
+
+            // Enviamos los datos calculados a la vista
+            ViewBag.FechaInicio = inicio.ToString("yyyy-MM-dd");
+            ViewBag.FechaFin = fin.ToString("yyyy-MM-dd");
+            ViewBag.TotalGanado = totalGanado;
+            ViewBag.TotalVehiculos = totalVehiculos;
+            ViewBag.CarrosCobrados = carrosCobrados;
+            ViewBag.MotosCobradas = motosCobradas;
+
+            return View(listaTickets);
+        }
     }
 }

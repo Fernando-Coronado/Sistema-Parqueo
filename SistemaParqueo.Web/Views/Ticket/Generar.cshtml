@@ -1,52 +1,58 @@
 @{
-    ViewData["Title"] = "Generar Ticket";
+    ViewData["Title"] = "Generar Ticket de Entrada";
+    var tarifas = ViewBag.Tarifas as List<SistemaParqueo.DAL.Models.TipoCobro>;
 }
 
-<div class="container mt-5">
-    <div class="row justify-content-center">
-        <div class="col-md-6">
-            
-            @if (TempData["Success"] != null)
+<div class="container mt-5" style="max-width: 500px;">
+    <div class="card shadow">
+        <div class="card-header bg-dark text-white text-center py-3">
+            <h4 class="mb-0">
+                <i class="bi bi-p-circle-fill text-warning"></i> Registrar Entrada de Vehículo
+            </h4>
+        </div>
+        
+        <div class="card-body p-4">
+            @if (ViewBag.Error != null)
             {
-                <div class="alert alert-success alert-dismissible fade show text-center fw-bold" role="alert">
-                    🎉 @TempData["Success"]
-                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-                </div>
-            }
-            @if (TempData["Error"] != null)
-            {
-                <div class="alert alert-danger alert-dismissible fade show text-center" role="alert">
-                    ❌ @TempData["Error"]
-                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-                </div>
+                <div class="alert alert-danger">@ViewBag.Error</div>
             }
 
-            <div class="card shadow-lg border-0 rounded-lg">
-                <div class="card-header bg-primary text-white text-center py-3">
-                    <h4 class="font-weight-light mb-0">🎟️ Registrar Entrada de Vehículo</h4>
+            <form asp-controller="Ticket" asp-action="Generar" method="post">
+                
+                <div class="mb-3">
+                    <label for="placa" class="form-label fw-bold">Número de Placa</label>
+                    <input type="text" id="placa" name="placa" 
+                           class="form-control form-control-lg text-center text-uppercase fw-bold text-primary" 
+                           placeholder="P-123ABC" required autofocus autocomplete="off" />
                 </div>
-                <div class="card-body p-4">
-                    <form asp-controller="Ticket" asp-action="Generar" method="POST">
-                        <div class="mb-3">
-                            <label class="form-label fw-bold">Número de Placa</label>
-                            <input type="text" name="placa" class="form-control form-control-lg text-uppercase" placeholder="Ej. P123ABC" required autocomplete="off" />
-                        </div>
-                        
-                        <div class="mb-3">
-                            <label class="form-label fw-bold">Tipo de Vehículo</label>
-                            <select name="tipoVehiculoId" class="form-select form-select-lg">
-                                <option value="1">Automóvil / Carro (Q10/hr)</option>
-                                <option value="2">Motocicleta (Q5/hr)</option>
-                                <option value="3">Camioneta / SUV (Q10/hr)</option>
-                            </select>
-                        </div>
 
-                        <div class="d-grid gap-2 mt-4">
-                            <button type="submit" class="btn btn-success btn-lg">Imprimir y Generar Ticket</button>
-                        </div>
-                    </form>
+                <div class="mb-4">
+                    <label for="tipoCobroId" class="form-label fw-bold">Tipo de Vehículo / Tarifa</label>
+                    <select id="tipoCobroId" name="tipoCobroId" class="form-select form-control-lg" required>
+                        <option value="" disabled selected>-- Seleccione Tipo de Vehículo --</option>
+                        @if (tarifas != null)
+                        {
+                            foreach (var tarifa in tarifas)
+                            {
+                                <option value="@tarifa.Id">
+                                    @tarifa.NombreTipo — (Q @tarifa.CantidadCobro.ToString("F2"))
+                                </option>
+                            }
+                        }
+                    </select>
+                    <div class="form-text text-muted">Aquí solo aparecen los tipos configurados como "Activos".</div>
                 </div>
-            </div>
+
+                <div class="d-grid gap-2">
+                    <button type="submit" class="btn btn-warning btn-lg fw-bold text-dark shadow-sm">
+                        <i class="bi bi-plus-square"></i> Imprimir y Generar Ticket
+                    </button>
+                    <a asp-controller="Home" asp-action="Index" class="btn btn-outline-secondary">
+                        Cancelar
+                    </a>
+                </div>
+
+            </form>
         </div>
     </div>
 </div>

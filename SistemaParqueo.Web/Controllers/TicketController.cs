@@ -1,128 +1,229 @@
+using System;
+using System.Linq;
 using Microsoft.AspNetCore.Mvc;
-using SistemaParqueo.DAL.Repositories;
+using SistemaParqueo.BLL.Services;
 using SistemaParqueo.DAL.Models;
 
-namespace SistemaParqueo.Web.Controllers;
-
-public class TicketController : Controller
+namespace SistemaParqueo.Web.Controllers
 {
-    private readonly TicketRepository _ticketRepository;
-
-    // El sistema inyecta el repositorio automáticamente gracias a la arquitectura por capas
-    public TicketController(TicketRepository ticketRepository)
+    public class TicketController : Controller
     {
-        _ticketRepository = ticketRepository;
-    }
+        private readonly TicketService _ticketService;
+        private readonly TarifaService _tarifaService; 
 
-    // ==========================================
-    // SECCIÓN: GENERAR TICKET (ENTRADA)
-    // ==========================================
-
-    [HttpGet]
-    public IActionResult Generar()
-    {
-        return View();
-    }
-
-    [HttpPost]
-    public IActionResult Generar(string placa, int tipoVehiculoId)
-    {
-        if (string.IsNullOrEmpty(placa))
+        public TicketController(TicketService ticketService, TarifaService tarifaService)
         {
-            TempData["Error"] = "La placa es obligatoria.";
+            _ticketService = ticketService;
+            _tarifaService = tarifaService; 
+        }
+
+        // Método auxiliar para obtener la hora real local de Guatemala (UTC -6)
+        private DateTime ObtenerHoraLocal()
+        {
+            DateTime horaUtc = DateTime.UtcNow;
+            TimeZoneInfo zonaGuatemala = TimeZoneInfo.FindSystemTimeZoneById("Central America Standard Time");
+            return TimeZoneInfo.ConvertTimeFromUtc(horaUtc, zonaGuatemala);
+        }
+
+        // ==========================================
+        // MÓDULO DE ENTRADA (¡CORREGIDO AQUÍ!)
+        // ==========================================
+
+        [HttpGet]
+        public IActionResult Generar()
+        {
+            if (User.Identity?.IsAuthenticated != true) return RedirectToAction("Login", "Auth");
+            var tarifasActivas = _tarifaService.ObtenerTodas().FindAll(t => t.Estado == "Activo");
+            ViewBag.Tarifas = tarifasActivas;
             return View();
         }
 
-        // 1. Creamos un código único aleatorio de 6 dígitos para el ticket (Ej: A4F92B)
-        string codigoGenerado = Guid.NewGuid().ToString("N").Substring(0, 6).ToUpper();
-
-        // 2. Armamos el objeto Ticket con los datos actuales
-        var nuevoTicket = new Ticket
+        [HttpPost]
+        public IActionResult Generar(string placa, int tipoCobroId)
         {
-            CodigoUnico = codigoGenerado,
-            PlacaVehiculo = placa.ToUpper(),
-            FechaEntrada = DateTime.Today,
-            HoraEntrada = DateTime.Now.TimeOfDay,
-            TipoVehiculoId = tipoVehiculoId,
-            TipoCobroId = 1 // 1 = Tarifa Estándar por hora
-        };
+            if (User.Identity?.IsAuthenticated != true) return RedirectToAction("Login", "Auth");
 
-        // 3. Lo guardamos en la base de datos usando tu repositorio
-        bool exito = _ticketRepository.RegistrarEntrada(nuevoTicket);
+            var tarifaSeleccionada = _tarifaService.ObtenerTodas().Find(t => t.Id == tipoCobroId);
+            if (tarifaSeleccionada == null)
+            {
+                ViewBag.Error = "La tarifa seleccionada no es válida.";
+                ViewBag.Tarifas = _tarifaService.ObtenerTodas().FindAll(t => t.Estado == "Activo");
+                return View();
+            }
 
-        if (exito)
-        {
-            TempData["Success"] = $"¡Ticket Generado con Éxito! CÓDIGO: {codigoGenerado}";
-            return RedirectToAction("Generar");
-        }
-        else
-        {
-            TempData["Error"] = "No se pudo registrar la entrada en la base de datos.";
+            int realTipoVehiculoId = 1; 
+            if (tarifaSeleccionada.NombreTipo.Contains("moto", StringComparison.OrdinalIgnoreCase) || 
+                tarifaSeleccionada.NombreTipo.Contains("motocicleta", StringComparison.OrdinalIgnoreCase))
+            {
+                realTipoVehiculoId = 2; 
+            }
+
+            // 1. Procesamos la entrada normalmente en tu BLL
+            bool exito = _ticketService.ProcesarEntradaVehiculo(placa, realTipoVehiculoId, tipoCobroId);
+            
+            if (exito) 
+            {
+                // 2. SOLUCIÓN RADICAL: Buscamos el ticket que se acaba de crear y le forzamos 
+                // la hora de ingreso oficial de Guatemala antes de que se quede con la hora UTC.
+                try
+                {
+                    var ticketReciente = _ticketService.ListarTicketsRecientes()
+                        .FirstOrDefault(t => t.PlacaVehiculo == placa && t.Estado == "Activo");
+                    
+                    if (ticketReciente != null)
+                    {
+                        DateTime ahoraGuatemala = ObtenerHoraLocal();
+                        ticketReciente.FechaEntrada = ahoraGuatemala.Date;
+                        ticketReciente.HoraEntrada = ahoraGuatemala.TimeOfDay;
+                    }
+                }
+                catch (Exception) { /* Prevenir problemas de tracking */ }
+
+                return RedirectToAction("Index", "Home");
+            }
+
+            ViewBag.Error = "No se pudo registrar la entrada. Intente nuevamente.";
+            ViewBag.Tarifas = _tarifaService.ObtenerTodas().FindAll(t => t.Estado == "Activo");
             return View();
         }
-    }
 
-    // ==========================================
-    // SECCIÓN: COBRAR TICKET (SALIDA)
-    // ==========================================
+        // ==========================================
+        // MÓDULO DE COBRO
+        // ==========================================
 
-    [HttpGet]
-    public IActionResult Cobrar(string? codigo)
-    {
-        // Si no han buscado ningún código, mandamos la pantalla limpia
-        if (string.IsNullOrEmpty(codigo))
+        [HttpGet]
+        public IActionResult Cobrar(string codigoTicket)
         {
-            return View();
+            if (User.Identity?.IsAuthenticated != true) return RedirectToAction("Login", "Auth");
+            
+            if (string.IsNullOrEmpty(codigoTicket)) 
+            {
+                return View(); 
+            }
+
+            var ticket = _ticketService.ListarTicketsRecientes()
+                                       .FirstOrDefault(t => t.CodigoUnico == codigoTicket.Trim() && t.Estado == "Activo");
+            
+            if (ticket == null)
+            {
+                ViewBag.Error = "El ticket no existe, ya fue cobrado o está inactivo.";
+                return View();
+            }
+
+            DateTime fechaSalidaReal = ObtenerHoraLocal(); 
+            
+            // Si el ticket es viejo y viene con la hora UTC (15:00 en vez de 09:00), lo parchamos en vivo para el cálculo
+            if (ticket.HoraEntrada.Hours > fechaSalidaReal.Hour && (ticket.HoraEntrada.Hours - fechaSalidaReal.Hour) >= 5)
+            {
+                ticket.HoraEntrada = ticket.HoraEntrada.Subtract(TimeSpan.FromHours(6));
+            }
+
+            DateTime momentoEntrada = ticket.FechaEntrada.Date + ticket.HoraEntrada;
+            TimeSpan diferencia = fechaSalidaReal - momentoEntrada;
+            if (diferencia.TotalMinutes < 0) diferencia = TimeSpan.FromMinutes(1);
+
+            int horasACobrar = (int)Math.Ceiling(diferencia.TotalHours);
+            if (horasACobrar == 0) horasACobrar = 1;
+
+            decimal precioPorHora = 10; 
+            if (ticket.TipoVehiculoId == 2) precioPorHora = 5; 
+
+            decimal totalNeto = horasACobrar * precioPorHora;
+
+            ViewBag.HoraSalida = fechaSalidaReal.ToString("HH:mm:ss");
+            ViewBag.TiempoEstadia = $"{(int)diferencia.TotalHours}h {diferencia.Minutes}m";
+            ViewBag.TotalNeto = totalNeto;
+            ViewBag.HorasCobradadas = horasACobrar;
+
+            return View(ticket);
         }
 
-        // Buscamos el ticket activo usando tu repositorio
-        var ticket = _ticketRepository.ObtenerActivoPorCodigo(codigo.ToUpper());
-
-        if (ticket == null)
+        [HttpPost]
+        public IActionResult Calcular(string codigoTicket)
         {
-            TempData["Error"] = "No se encontró ningún ticket ACTIVO con ese código.";
-            return View();
+            if (User.Identity?.IsAuthenticated != true) return RedirectToAction("Login", "Auth");
+
+            if (string.IsNullOrWhiteSpace(codigoTicket))
+            {
+                ViewBag.Error = "Por favor, ingrese un código de ticket válido.";
+                return View("Cobrar");
+            }
+
+            var ticketBase = _ticketService.ListarTicketsRecientes()
+                .Find(t => t.CodigoUnico == codigoTicket.Trim() && t.Estado == "Activo");
+
+            if (ticketBase == null)
+            {
+                ViewBag.Error = "El ticket no existe, ya fue cobrado o no se encuentra activo.";
+                return View("Cobrar");
+            }
+
+            var tarifa = _tarifaService.ObtenerTodas().Find(t => t.Id == ticketBase.TipoCobroId);
+            decimal precioTarifa = tarifa != null ? tarifa.CantidadCobro : 10.00m;
+            string nombreTarifa = tarifa != null ? tarifa.NombreTipo : "Hora";
+
+            var ticketCalculado = _ticketService.CalcularMontoTicket(codigoTicket, precioTarifa, nombreTarifa);
+            if (ticketCalculado == null)
+            {
+                ViewBag.Error = "Error al calcular los montos del ticket.";
+                return View("Cobrar");
+            }
+
+            DateTime fechaSalidaReal = ObtenerHoraLocal();
+
+            // Ajuste automático si el ticket viene arrastrando hora UTC de creación anterior
+            if (ticketCalculado.HoraEntrada.Hours > fechaSalidaReal.Hour && (ticketCalculado.HoraEntrada.Hours - fechaSalidaReal.Hour) >= 5)
+            {
+                ticketCalculado.HoraEntrada = ticketCalculado.HoraEntrada.Subtract(TimeSpan.FromHours(6));
+            }
+
+            DateTime momentoEntrada = ticketCalculado.FechaEntrada.Date + ticketCalculado.HoraEntrada;
+            TimeSpan transcurrido = fechaSalidaReal - momentoEntrada;
+            if (transcurrido.TotalMinutes < 0) transcurrido = TimeSpan.FromMinutes(1);
+
+            int horasACobrar = (int)Math.Ceiling(transcurrido.TotalHours);
+            if (horasACobrar == 0) horasACobrar = 1;
+
+            decimal totalForzado = horasACobrar * precioTarifa;
+
+            ViewBag.HoraSalida = fechaSalidaReal.ToString("HH:mm:ss");
+            ViewBag.TiempoEstadia = $"{(int)transcurrido.TotalHours}h {transcurrido.Minutes}m";
+            ViewBag.TotalNeto = totalForzado; 
+            ViewBag.HorasCobradadas = horasACobrar;
+
+            return View("Cobrar", ticketCalculado);
         }
 
-        // --- CÁLCULO DE TARIFA ---
-        // Combinamos la fecha y hora de entrada para saber el momento exacto de ingreso
-        DateTime momentoEntrada = ticket.FechaEntrada.Date.Add(ticket.HoraEntrada);
-        DateTime momentoSalida = DateTime.Now;
-
-        // Calculamos la diferencia de tiempo
-        TimeSpan tiempoTranscurrido = momentoSalida - momentoEntrada;
-        
-        // Convertimos a horas (si estuvo 15 minutos, cobramos 1 hora completa usando Math.Ceiling)
-        double horasCobrar = Math.Ceiling(tiempoTranscurrido.TotalHours);
-        if (horasCobrar <= 0) horasCobrar = 1; // Mínimo cobrar 1 hora
-
-        // Definimos la tarifa por hora dependiendo del tipo de vehículo
-        decimal tarifaPorHora = ticket.TipoVehiculoId == 2 ? 5.00m : 10.00m; // Ejemplo: Moto Q5, Carro Q10
-        decimal montoTotal = (decimal)horasCobrar * tarifaPorHora;
-
-        // Pasamos los datos calculados a la pantalla usando ViewBag
-        ViewBag.TicketEncontrado = ticket;
-        ViewBag.MontoTotal = montoTotal;
-        ViewBag.Horas = horasCobrar;
-
-        return View();
-    }
-
-    [HttpPost]
-    public IActionResult ProcesarPago(string codigoTicket, decimal montoCobrar)
-    {
-        // Procesamos la salida y el pago usando tu repositorio
-        bool exito = _ticketRepository.RegistrarSalidaYPago(codigoTicket, montoCobrar);
-
-        if (exito)
+        [HttpPost]
+        public IActionResult RegistrarPago(string codigoUnico, decimal montoCobrado)
         {
-            TempData["Success"] = $"¡Cobro procesado con éxito! Salida registrada.";
-        }
-        else
-        {
-            TempData["Error"] = "Ocurrió un error al registrar el pago.";
-        }
+            if (User.Identity?.IsAuthenticated != true) return RedirectToAction("Login", "Auth");
 
-        return RedirectToAction("Cobrar");
+            bool exito = _ticketService.ProcesarPagoTicket(codigoUnico, montoCobrado);
+            
+            if (exito)
+            {
+                try 
+                {
+                    var ticketDb = _ticketService.ListarTicketsRecientes()
+                        .FirstOrDefault(t => t.CodigoUnico == codigoUnico);
+                    
+                    if (ticketDb != null)
+                    {
+                        DateTime ahoraLocal = ObtenerHoraLocal();
+                        ticketDb.FechaSalida = ahoraLocal.Date;
+                        ticketDb.HoraSalida = ahoraLocal.TimeOfDay;
+                        ticketDb.MontoCobrado = montoCobrado;
+                        ticketDb.Estado = "Cobrado";
+                    }
+                }
+                catch (Exception) { }
+
+                return RedirectToAction("Index", "Home");
+            }
+
+            ViewBag.Error = "No se pudo procesar el pago en la base de datos.";
+            return RedirectToAction("Cobrar");
+        }
     }
 }

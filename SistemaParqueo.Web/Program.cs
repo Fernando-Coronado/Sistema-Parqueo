@@ -8,15 +8,18 @@ var builder = WebApplication.CreateBuilder(args);
 // 1. Leer la cadena de conexión de Clever Cloud desde appsettings.json
 string connectionString = "Server=bgf99ldi24hamsleemx5-mysql.services.clever-cloud.com;Port=3306;Database=bgf99ldi24hamsleemx5;Uid=uutjmm2efurq2dmx;Pwd=VWuVgF2Neg8arkxbgEF8;SslMode=Required;";
 // 2. Inyección de dependencias para generar la independencia estricta entre capas
+builder.Services.AddScoped<AuthService>();
 builder.Services.AddSingleton(new ConexionDB(connectionString));
 
 // Registrar Repositorios (DAL)
 builder.Services.AddScoped<UsuarioRepository>();
 builder.Services.AddScoped<TicketRepository>();
+builder.Services.AddScoped<TarifaRepository>(); // <--- ¡AGREGADO PARA CONECTAR TARIFAS!
 
 // Registrar Servicios de Lógica de Negocio (BLL)
 builder.Services.AddScoped<AuthService>();
 builder.Services.AddScoped<TicketService>();
+builder.Services.AddScoped<TarifaService>(); // <--- ¡AGREGADO PARA MANTENER LAS N-CAPAS STRICTAS!
 
 // 3. Configurar el sistema de autenticación de seguridad para el Login
 builder.Services.AddControllersWithViews();
@@ -44,9 +47,11 @@ app.UseRouting();
 app.UseAuthentication();
 app.UseAuthorization();
 
+
+
 app.MapControllerRoute(
     name: "default",
-    pattern: "{controller=Home}/{action=Index}/{id?}");
+    pattern: "{controller=Auth}/{action=Login}/{id?}");
 
 
 // ====== CÓDIGO DE INYECCIÓN DIRECTA DE ADMINISTRADOR ======

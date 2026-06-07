@@ -1,0 +1,43 @@
+@model SistemaParqueo.DAL.Models.TipoCobro
+@{
+    ViewData["Title"] = "Modificar Tarifa";
+}
+
+<div class="container mt-5" style="max-width: 600px;">
+    <div class="card shadow">
+        <div class="card-header bg-warning text-dark">
+            <h4 class="mb-0">Modificar Precio / Nombre de Tarifa</h4>
+        </div>
+        <div class="card-body">
+            @if (ViewBag.Error != null)
+            {
+                <div class="alert alert-danger">@ViewBag.Error</div>
+            }
+
+            <form asp-controller="Tarifa" asp-action="Editar" method="post">
+                <input type="hidden" asp-for="Id" />
+                <input type="hidden" asp-for="Estado" />
+
+                <div class="mb-3">
+                    <label asp-for="NombreTipo" class="form-label">Nombre del Tipo de Vehículo</label>
+                    <input asp-for="NombreTipo" class="form-control" required />
+                    <span asp-validation-for="NombreTipo" class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="CantidadCobro" class="form-label">Precio Actualizado</label>
+                    <div class="input-group">
+                        <span class="input-group-text">Q</span>
+                        <input asp-for="CantidadCobro" class="form-control" type="number" step="0.01" min="0" required />
+                    </div>
+                    <span asp-validation-for="CantidadCobro" class="text-danger"></span>
+                </div>
+
+                <div class="d-flex justify-content-end gap-2 mt-4">
+                    <a asp-action="Index" class="btn btn-secondary">Cancelar</a>
+                    <button type="submit" class="btn btn-warning">Actualizar Cambios</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
