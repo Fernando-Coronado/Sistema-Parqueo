@@ -1,97 +1,68 @@
 @model SistemaParqueo.DAL.Models.Ticket
 
-<div class="container py-5">
-    <div class="row justify-content-center">
+@{
+    ViewData["Title"] = "Detalle de Cuenta - Cobro";
+}
+
+<div class="container py-5 d-flex justify-content-center align-items-center" style="min-height: 80vh;">
+    <div class="card shadow border-0" style="width: 100%; max-width: 450px; border-radius: 16px; overflow: hidden;">
         
-        @if (Model == null)
-        {
-            <div class="col-md-5">
-                <div class="card shadow border-0" style="border-radius: 12px;">
-                    <div class="card-header bg-dark text-white text-center py-3">
-                        <h4 class="mb-0 fw-bold"><i class="bi bi-qr-code-scan me-2"></i>Módulo de Cobro</h4>
-                    </div>
-                    <div class="card-body p-4">
-                        
-                        @if (ViewBag.Error != null)
-                        {
-                            <div class="alert alert-danger text-center fw-bold small mb-3">
-                                <i class="bi bi-exclamation-triangle-fill me-1"></i> @ViewBag.Error
-                            </div>
-                        }
+        <div class="card-header bg-dark text-white text-center py-3">
+            <h4 class="mb-0 fw-bold text-uppercase tracking-wide">Detalle de Cuenta</h4>
+        </div>
 
-                        <p class="text-muted text-center mb-4">Ingrese o escanee el código único del ticket o la placa del vehículo para calcular el monto exacto.</p>
+        <div class="card-body p-4 text-center">
+            <div class="mb-3">
+                <span class="badge bg-secondary fs-6 px-3 py-2" style="border-radius: 8px; letter-spacing: 1px;">
+                    @Model.CodigoUnico
+                </span>
+            </div>
 
-                        <form method="post" asp-action="Calcular" asp-controller="Ticket">
-                            <div class="mb-4">
-                                <label class="form-label fw-bold text-secondary">Código del Ticket / Placa</label>
-                                <input type="text" name="codigoTicket" class="form-control form-control-lg text-center text-uppercase fw-bold border-2" placeholder="EJ: TCK-26060..." required autofocus />
-                            </div>
+            <div class="my-4">
+                <h1 class="display-3 fw-black text-dark mb-0">
+                    Q @(ViewBag.TotalACobrar != null ? Convert.ToDecimal(ViewBag.TotalACobrar).ToString("F2") : "0.00")
+                </h1>
+                <p class="text-muted fw-bold mb-0">Total Neto a Cobrar @ViewBag.HorasCobradaTexto</p>
+            </div>
 
-                            <div class="d-grid">
-                                <button type="submit" class="btn btn-primary btn-lg fw-bold shadow-sm py-2">
-                                    <i class="bi bi-calculator me-2"></i>Calcular Monto
-                                </button>
-                            </div>
-                        </form>
-                    </div>
+            <hr class="text-muted opacity-25 my-4">
+
+            <div class="text-start px-2">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <span class="text-secondary fw-semibold">Vehículo (Placa):</span>
+                    <span class="fw-bold text-primary fs-5 text-uppercase">@Model.PlacaVehiculo</span>
+                </div>
+
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <span class="text-secondary fw-semibold">Hora Ingreso:</span>
+                    <span class="fw-bold text-dark fs-6">@ViewBag.HoraIngresoReal</span>
+                </div>
+
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <span class="text-secondary fw-semibold">Hora Salida Actual (GT):</span>
+                    <span class="fw-bold text-dark fs-6">@ViewBag.HoraSalidaReal</span>
+                </div>
+
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <span class="text-secondary fw-semibold">Tiempo en Parqueo:</span>
+                    <span class="fw-bold text-danger fs-5">@ViewBag.TiempoEnParqueo</span>
                 </div>
             </div>
-        }
-        else
-        {
-            <div class="col-md-5">
-                <div class="card shadow border-0 text-center" style="border-radius: 12px;">
-                    <div class="card-header bg-dark text-white py-3">
-                        <h4 class="mb-0 fw-bold">Detalle de Cuenta</h4>
-                    </div>
-                    <div class="card-body p-4">
-                        <span class="badge bg-secondary mb-3 px-3 py-2 fs-6">@Model.CodigoUnico</span>
 
-                        <h1 class="display-4 fw-bold text-dark mb-1">
-                            Q @(ViewBag.TotalNeto != null ? Convert.ToDecimal(ViewBag.TotalNeto).ToString("F2") : "0.00")
-                        </h1>
-                        <p class="text-muted fw-bold mb-4">Total Neto a Cobrar (@(ViewBag.HorasCobradadas ?? 1) Hrs)</p>
+            <form asp-action="RegistrarPago" asp-controller="Ticket" method="post" class="mt-4">
+                <input type="hidden" name="codigoTicket" value="@Model.CodigoUnico" />
+                <input type="hidden" name="montoCobrado" value="@ViewBag.TotalACobrar" />
 
-                        <div class="table-responsive">
-                            <table class="table table-borderless text-start align-middle">
-                                <tbody>
-                                    <tr>
-                                        <td class="text-secondary py-2">Vehículo (Placa):</td>
-                                        <td class="fw-bold text-primary text-end">@Model.PlacaVehiculo</td>
-                                    </tr>
-                                    <tr>
-                                        <td class="text-secondary py-2">Hora Ingreso:</td>
-                                        <td class="fw-bold text-dark text-end">@DateTime.Today.Add(Model.HoraEntrada).ToString("HH:mm:ss")</td>
-                                    </tr>
-                                    <tr>
-                                        <td class="text-secondary py-2">Hora Salida Actual (PC):</td>
-                                        <td class="fw-bold text-dark text-end">@ViewBag.HoraSalida</td>
-                                    </tr>
-                                    <tr>
-                                        <td class="text-secondary py-2">Tiempo en Parqueo:</td>
-                                        <td class="fw-bold text-danger text-end fs-5">@ViewBag.TiempoEstadia</td>
-                                    </tr>
-                                </tbody>
-                            </table>
-                        </div>
-
-                        <form method="post" asp-action="RegistrarPago" asp-controller="Ticket">
-                            <input type="hidden" name="CodigoUnico" value="@Model.CodigoUnico" />
-                            <input type="hidden" name="MontoCobrado" value="@ViewBag.TotalNeto" />
-                            
-                            <div class="d-grid gap-2 mt-4">
-                                <button type="submit" class="btn btn-success fw-bold py-3 fs-5 shadow-sm">
-                                    <i class="bi bi-cash-coin me-2"></i>Registrar Pago y Dar Salida
-                                </button>
-                                <a asp-action="Cobrar" asp-controller="Ticket" class="btn btn-light border fw-bold py-2">
-                                    Cancelar y Regresar
-                                </a>
-                            </div>
-                        </form>
-                    </div>
+                <div class="d-grid gap-2">
+                    <button type="submit" class="btn btn-success btn-lg fw-bold py-3 shadow-sm" style="border-radius: 10px;">
+                        <i class="bi bi-cash-wallet me-2"></i>Registrar Pago y Dar Salida
+                    </button>
+                    
+                    <a asp-action="Index" asp-controller="Home" class="btn btn-light btn-lg text-secondary border fw-semibold py-2 mt-1" style="border-radius: 10px;">
+                        Cancelar y Regresar
+                    </a>
                 </div>
-            </div>
-        }
-
+            </form>
+        </div>
     </div>
 </div>

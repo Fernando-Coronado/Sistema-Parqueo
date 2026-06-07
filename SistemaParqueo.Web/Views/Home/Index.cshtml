@@ -16,6 +16,21 @@
         </div>
     </div>
 
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <strong>⚠️ Error:</strong> @TempData["Error"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+    @if (TempData["Exito"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            <strong>✅ Éxito:</strong> @TempData["Exito"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
     <div class="card shadow border-0">
         <div class="card-body p-0">
             <table class="table table-hover align-middle mb-0">
@@ -48,7 +63,7 @@
                             <td class="text-center">
                                 @if (ticket.Estado == "Activo")
                                 {
-                                    <a asp-controller="Ticket" asp-action="Cobrar" asp-route-codigo="@ticket.CodigoUnico" class="btn btn-sm btn-outline-danger fw-bold">
+                                    <a asp-controller="Ticket" asp-action="Cobrar" asp-route-codigoTicket="@ticket.CodigoUnico" class="btn btn-sm btn-danger fw-bold text-white px-3">
                                         💰 Ir a Cobrar
                                     </a>
                                 }

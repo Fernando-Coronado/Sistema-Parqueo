@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using Microsoft.AspNetCore.Mvc;
 using SistemaParqueo.BLL.Services;
 using SistemaParqueo.DAL.Models;
@@ -9,65 +10,58 @@ namespace SistemaParqueo.Web.Controllers
     public class ReporteController : Controller
     {
         private readonly TicketService _ticketService;
-        private readonly TarifaService _tarifaService;
 
-        public ReporteController(TicketService ticketService, TarifaService tarifaService)
+        // Definición de la zona horaria oficial de Guatemala
+        private static readonly TimeZoneInfo ZonaGuatemala = TimeZoneInfo.FindSystemTimeZoneById("Central America Standard Time");
+
+        public ReporteController(TicketService ticketService)
         {
             _ticketService = ticketService;
-            _tarifaService = tarifaService;
         }
 
         [HttpGet]
-        public IActionResult Index(DateTime? fechaInicio, DateTime? fechaFin)
+        public IActionResult Index(DateTime? fechaInicial, DateTime? fechaFinal)
         {
-            if (User.Identity?.IsAuthenticated != true) return RedirectToAction("Login", "Auth");
-
-            DateTime inicio = fechaInicio ?? DateTime.Today;
-            DateTime fin = fechaFin ?? DateTime.Today;
-            DateTime finCompleto = fin.Date.AddHours(23).AddMinutes(59).AddSeconds(59);
-
-            List<Ticket> listaTickets = _ticketService.ConsultarReporteFechas(inicio, finCompleto);
-
-            decimal totalGanado = 0;
-            int totalVehiculos = 0;
-            int carrosCobrados = 0;
-            int motosCobradas = 0;
-
-            foreach (var t in listaTickets)
+            // 1. Control de Autenticación de Usuario
+            if (User.Identity?.IsAuthenticated != true) 
             {
-                if (t.Estado != null)
-                {
-                    string estadoMinuscula = t.Estado.ToLower();
-
-                    // SOLUCCIÓN CRÍTICA: En lugar de buscar igualdad exacta, verificamos si CONTIENE la palabra de cobro
-                    // Esto solucionará el problema si guardas "Cobrado (Q 10.00)" en la base de datos.
-                    if (estadoMinuscula.Contains("cobrado") || estadoMinuscula.Contains("finalizado"))
-                    {
-                        totalGanado += t.MontoCobrado;
-                        totalVehiculos++;
-
-                        // 1 = Automóvil, 2 = Motocicleta según tu DB
-                        if (t.TipoVehiculoId == 1) 
-                        {
-                            carrosCobrados++;
-                        }
-                        else if (t.TipoVehiculoId == 2) 
-                        {
-                            motosCobradas++;
-                        }
-                    }
-                }
+                return RedirectToAction("Login", "Auth");
             }
 
-            // Enviamos los datos calculados a la vista
-            ViewBag.FechaInicio = inicio.ToString("yyyy-MM-dd");
-            ViewBag.FechaFin = fin.ToString("yyyy-MM-dd");
-            ViewBag.TotalGanado = totalGanado;
-            ViewBag.TotalVehiculos = totalVehiculos;
-            ViewBag.CarrosCobrados = carrosCobrados;
-            ViewBag.MotosCobradas = motosCobradas;
+            // 2. Obtener la fecha de Hoy basada estrictamente en la hora de Guatemala
+            DateTime hoyGuatemala = TimeZoneInfo.ConvertTimeFromUtc(DateTime.UtcNow, ZonaGuatemala).Date;
 
-            return View(listaTickets);
+            DateTime inicio = fechaInicial ?? hoyGuatemala;
+            DateTime fin = fechaFinal ?? hoyGuatemala;
+
+            // 3. Extensión inclusiva del rango de tiempo (Hasta el último segundo del día final)
+            DateTime fechaInicioFiltro = inicio.Date;
+            DateTime fechaFinFiltro = fin.Date.AddDays(1).AddTicks(-1);
+
+            // 4. Consulta de datos pasando el rango de tiempo absoluto
+            var ticketsFiltrados = _ticketService.ConsultarReporteFechas(fechaInicioFiltro, fechaFinFiltro);
+            
+            if (ticketsFiltrados == null)
+            {
+                ticketsFiltrados = new List<Ticket>();
+            }
+
+            // 5. CÁLCULO DE FINANZAS: Únicamente tickets cobrados/cancelados (Monto > 0 o con fecha de salida)
+            decimal totalCaja = ticketsFiltrados
+                .Where(t => t.MontoCobrado > 0 || t.FechaSalida != null)
+                .Sum(t => t.MontoCobrado);
+
+            int vehiculosCobrados = ticketsFiltrados
+                .Count(t => t.MontoCobrado > 0 || t.FechaSalida != null);
+
+            // 6. Asignación de variables al ViewBag para renderizar los componentes
+            ViewBag.FechaInicial = inicio.ToString("yyyy-MM-dd");
+            ViewBag.FechaFinal = fin.ToString("yyyy-MM-dd");
+            ViewBag.TotalCaja = totalCaja;
+            ViewBag.VehiculosCobrados = vehiculosCobrados;
+
+            // 7. Retorno del listado hacia la vista
+            return View(ticketsFiltrados);
         }
     }
 }

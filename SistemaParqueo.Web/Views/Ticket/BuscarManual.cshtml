@@ -1,0 +1,19 @@
+@{
+    ViewData["Title"] = "Buscar Ticket";
+}
+<div class="container py-5 d-flex justify-content-center">
+    <div class="card shadow-sm border-0 p-4" style="max-width: 450px; width: 100%; border-radius: 12px;">
+        <h3 class="text-center fw-bold mb-3 text-dark">Procesar Cobro</h3>
+        <p class="text-muted text-center small">Ingrese el código único del ticket o el número de placa del vehículo.</p>
+        
+        <form asp-action="Cobrar" asp-controller="Ticket" method="get" class="mt-2">
+            <div class="mb-3">
+                <label class="form-label fw-semibold">Código o Placa</label>
+                <input type="text" name="codigoTicket" class="form-control form-control-lg text-uppercase" placeholder="Ej: TCK-26060... o P-123ABC" required autofocus />
+            </div>
+            <button type="submit" class="btn btn-primary w-100 btn-lg fw-bold">
+                <i class="bi bi-search me-2"></i>Buscar y Calcular Cuenta
+            </button>
+        </form>
+    </div>
+</div>
