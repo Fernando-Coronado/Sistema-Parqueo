@@ -1,7 +1,7 @@
 using System;
 using Microsoft.AspNetCore.Mvc;
 using SistemaParqueo.BLL.Services;
-using SistemaParqueo.DAL.Models; // Para usar TipoCobro
+using SistemaParqueo.DAL.Models; 
 
 namespace SistemaParqueo.Web.Controllers
 {
@@ -9,19 +9,19 @@ namespace SistemaParqueo.Web.Controllers
     {
         private readonly TarifaService _tarifaService;
 
-        // Inyectamos tu TarifaService de la BLL
+        
         public TarifaController(TarifaService tarifaService)
         {
             _tarifaService = tarifaService;
         }
 
-        // 1. VER LISTADO DE TARIFAS (GET: /Tarifa/Index)
+        // mostrar listado de tarifas
         [HttpGet]
         public IActionResult Index()
         {
             if (User.Identity?.IsAuthenticated != true) return RedirectToAction("Login", "Auth");
             
-            // 🔒 CANDADO: Si NO es el admin, lo rebotamos al Inicio
+            // si no es admin volvemos al inicio
             if (!string.Equals(User.Identity.Name, "admin", StringComparison.OrdinalIgnoreCase)) 
                 return RedirectToAction("Index", "Home");
 
@@ -30,35 +30,35 @@ namespace SistemaParqueo.Web.Controllers
             return View(tarifas);
         }
 
-        // 2. FORMULARIO PARA AGREGAR NUEVA TARIFA (GET: /Tarifa/Crear)
+        //agregando nueva tarifa
         [HttpGet]
         public IActionResult Crear()
         {
             if (User.Identity?.IsAuthenticated != true) return RedirectToAction("Login", "Auth");
             
-            // 🔒 CANDADO: Si NO es el admin, lo rebotamos al Inicio
+            
             if (!string.Equals(User.Identity.Name, "admin", StringComparison.OrdinalIgnoreCase)) 
                 return RedirectToAction("Index", "Home");
 
             return View();
         }
 
-        // PROCESAR LA NUEVA TARIFA (POST: /Tarifa/Crear)
+        
         [HttpPost]
         public IActionResult Crear(TipoCobro nuevaTarifa)
         {
             if (User.Identity?.IsAuthenticated != true) return RedirectToAction("Login", "Auth");
 
-            // 🔒 CANDADO: Si NO es el admin, lo rebotamos al Inicio
+            
             if (!string.Equals(User.Identity.Name, "admin", StringComparison.OrdinalIgnoreCase)) 
                 return RedirectToAction("Index", "Home");
 
             if (!ModelState.IsValid) return View(nuevaTarifa);
 
-            // Forzamos que al crear inicie como Activo
+            // iniciando como activo
             nuevaTarifa.Estado = "Activo"; 
 
-            // Usamos tu método Guardar
+            
             bool exito = _tarifaService.Guardar(nuevaTarifa);
             if (exito)
             {
@@ -69,17 +69,17 @@ namespace SistemaParqueo.Web.Controllers
             return View(nuevaTarifa);
         }
 
-        // 3. FORMULARIO PARA EDITAR PRECIO O NOMBRE (GET: /Tarifa/Editar/{id})
+        // formulario para editar precio y nombre
         [HttpGet]
         public IActionResult Editar(int id)
         {
             if (User.Identity?.IsAuthenticated != true) return RedirectToAction("Login", "Auth");
 
-            // 🔒 CANDADO: Si NO es el admin, lo rebotamos al Inicio
+            
             if (!string.Equals(User.Identity.Name, "admin", StringComparison.OrdinalIgnoreCase)) 
                 return RedirectToAction("Index", "Home");
 
-            // Buscamos la tarifa específica filtrando tu lista de ObtenerTodas()
+            
             var tarifa = _tarifaService.ObtenerTodas().Find(t => t.Id == id);
             if (tarifa == null)
             {
@@ -89,19 +89,19 @@ namespace SistemaParqueo.Web.Controllers
             return View(tarifa);
         }
 
-        // PROCESAR EDICIÓN (POST: /Tarifa/Editar)
+        
         [HttpPost]
         public IActionResult Editar(TipoCobro tarifaModificada)
         {
             if (User.Identity?.IsAuthenticated != true) return RedirectToAction("Login", "Auth");
 
-            // 🔒 CANDADO: Si NO es el admin, lo rebotamos al Inicio
+            
             if (!string.Equals(User.Identity.Name, "admin", StringComparison.OrdinalIgnoreCase)) 
                 return RedirectToAction("Index", "Home");
 
             if (!ModelState.IsValid) return View(tarifaModificada);
 
-            // Reutilizamos tu método Guardar (el cual actualizará los datos al detectar el ID existente)
+            
             bool exito = _tarifaService.Guardar(tarifaModificada);
             if (exito)
             {
@@ -112,17 +112,17 @@ namespace SistemaParqueo.Web.Controllers
             return View(tarifaModificada);
         }
 
-        // 4. CAMBIAR ESTADO / ELIMINACIÓN LÓGICA (POST: /Tarifa/ToggleEstado/{id})
+        
         [HttpPost]
         public IActionResult ToggleEstado(int id)
         {
             if (User.Identity?.IsAuthenticated != true) return RedirectToAction("Login", "Auth");
 
-            // 🔒 CANDADO: Si NO es el admin, lo rebotamos al Inicio
+            
             if (!string.Equals(User.Identity.Name, "admin", StringComparison.OrdinalIgnoreCase)) 
                 return RedirectToAction("Index", "Home");
 
-            // Usamos tu método CambiarEstado para alternar entre Activo/Inactivo de forma segura
+            // alternamos de activo a inactivo
             _tarifaService.CambiarEstado(id);
             return RedirectToAction("Index");
         }

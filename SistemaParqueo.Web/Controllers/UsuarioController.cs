@@ -15,14 +15,14 @@ public class UsuarioController : Controller
         _usuarioRepository = usuarioRepository;
     }
 
-    // LISTAR USUARIOS
+    // listando usuarios
     public IActionResult Index()
     {
         var usuarios = _usuarioRepository.ObtenerTodos();
         return View(usuarios);
     }
 
-    // REGISTRAR / CREAR USUARIO
+    // crear usuario
     [HttpPost]
     public IActionResult Crear(string username, string password)
     {
@@ -32,14 +32,14 @@ public class UsuarioController : Controller
             return RedirectToAction("Index");
         }
 
-        // ENCRIPTACIÓN EXIGIDA POR EL PDF (SHA256)
+        // encriptando con (SHA256)
         string passwordEncriptada = EncriptarSHA256(password);
 
         var nuevoUsuario = new Usuario
         {
             Username = username,
             PasswordHash = passwordEncriptada,
-            Estado = 1 // 1 = Activo
+            Estado = 1 
         };
 
         bool exito = _usuarioRepository.CrearUsuario(nuevoUsuario);
@@ -49,7 +49,7 @@ public class UsuarioController : Controller
         return RedirectToAction("Index");
     }
 
-    // ELIMINAR USUARIO
+    
     [HttpPost]
     public IActionResult Eliminar(int id)
     {
@@ -60,7 +60,7 @@ public class UsuarioController : Controller
         return RedirectToAction("Index");
     }
 
-    // HELPER DE ENCRIPTACIÓN
+    
     private string EncriptarSHA256(string texto)
     {
         using SHA256 sha256 = SHA256.Create();

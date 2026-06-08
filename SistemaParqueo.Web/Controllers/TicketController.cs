@@ -60,9 +60,7 @@ namespace SistemaParqueo.Web.Controllers
             return RedirectToAction("Generar");
         }
 
-        // ==========================================
-        // ACCIÓN DE COBRO - TOTALMENTE COMPILABLE
-        // ==========================================
+        
         [HttpGet]
         public IActionResult Cobrar(string codigoTicket)
         {
@@ -89,22 +87,22 @@ namespace SistemaParqueo.Web.Controllers
             }
             catch { }
 
-            // Si no se localizó en memoria, lo creamos garantizando heredar los datos del parámetro
+            //heredando los datos del primero
             if (ticketActual == null)
             {
                 ticketActual = new Ticket 
                 { 
                     CodigoUnico = codigoLimpio, 
-                    PlacaVehiculo = "12", // Contingencia segura
+                    PlacaVehiculo = "12", 
                     Estado = "Activo"
                 };
             }
 
-            // 1. OBTENER HORA REAL DE GUATEMALA (UTC-6)
+            // obteniendo hora real de guate
             DateTime ahoraGuatemala = DateTime.UtcNow.AddHours(-6);
-            DateTime fechaIngresoGuatemala = ahoraGuatemala.AddMinutes(-1); // Respaldo base
+            DateTime fechaIngresoGuatemala = ahoraGuatemala.AddMinutes(-1); 
 
-            // 2. EXTRAER TIEMPO DESDE EL CÓDIGO ÚNICO (Formato: TCK-AAMMDDHHMMSS)
+            
             try
             {
                 if (codigoLimpio.StartsWith("TCK-", StringComparison.OrdinalIgnoreCase) && codigoLimpio.Length >= 16)
@@ -125,15 +123,15 @@ namespace SistemaParqueo.Web.Controllers
             ticketActual.FechaEntrada = fechaIngresoGuatemala.Date;
             ticketActual.HoraEntrada = fechaIngresoGuatemala.TimeOfDay;
 
-            // 3. CÁLCULO ESTRICTO DE TIEMPO
+            // calculando el tiempo o diferencia
             TimeSpan diferencia = ahoraGuatemala - fechaIngresoGuatemala;
             if (diferencia.Ticks < 0) diferencia = TimeSpan.FromMinutes(1);
 
             double horasACobrar = Math.Ceiling(diferencia.TotalHours);
             if (horasACobrar < 1) horasACobrar = 1;
 
-            // 4. CORRECCIÓN DE LA TARIFA (BICICLETA Q3.00, CARRO/MOTO Q10.00)
-            decimal precioPorHora = 10.00m; // Tarifa estándar base
+            
+            decimal precioPorHora = 10.00m; 
             
             try
             {
@@ -145,23 +143,22 @@ namespace SistemaParqueo.Web.Controllers
                     var res = metodoTarifas.Invoke(_tarifaService, null);
                     if (res is IEnumerable<TipoCobro> lista)
                     {
-                        // SE REMOVIÓ LA PROPIEDAD ESTÁTICA IdTipoCobro PARA EVITAR ERRORES DE COMPILACIÓN
-                        // VALIDACIÓN ROBUSTA: Si es la placa "12" o contiene el indicativo de bicicleta, asigna Q3.00
+                        
                         if (ticketActual.PlacaVehiculo == "12" || codigoLimpio.Contains("12"))
                         {
                             var tarifaBici = lista.FirstOrDefault(t => t.CantidadCobro == 3.00m || t.NombreTipo.Contains("bici", StringComparison.OrdinalIgnoreCase));
                             if (tarifaBici != null)
                             {
-                                precioPorHora = tarifaBici.CantidadCobro; // Lee los Q 3.00 reales
+                                precioPorHora = tarifaBici.CantidadCobro; 
                             }
                             else
                             {
-                                precioPorHora = 3.00m; // Respaldo estricto forzado
+                                precioPorHora = 3.00m; 
                             }
                         }
                         else
                         {
-                            // Lee dinámicamente cualquier propiedad de ID mediante reflexión segura sin romper el build
+                            
                             var propiedadId = ticketActual.GetType().GetProperty("IdCobro") 
                                               ?? ticketActual.GetType().GetProperty("IdTipoCobro")
                                               ?? ticketActual.GetType().GetProperty("TipoCobroId");
@@ -181,7 +178,7 @@ namespace SistemaParqueo.Web.Controllers
                 if (ticketActual.PlacaVehiculo == "12") precioPorHora = 3.00m;
             }
 
-            // 5. CÁLCULO ARITMÉTICO DEL MONTO TOTAL
+            // monto total
             decimal totalPagar = (decimal)horasACobrar * precioPorHora;
             ticketActual.MontoCobrado = totalPagar;
 

@@ -35,7 +35,7 @@
                                 <a class="nav-link text-white" asp-controller="Reporte" asp-action="Index"><i class="bi bi-file-earmark-bar-graph"></i> Reportes</a>
                             </li>
 
-                            @* 🔒 SECCIÓN EXCLUSIVA PARA EL USUARIO ADMIN *@
+                            @*  SECCIÓN EXCLUSIVA PARA EL USUARIO ADMIN *@
                             @if (User.Identity.Name?.ToLower() == "admin")
                             {
                                 <li class="nav-item">
@@ -78,7 +78,7 @@
 
     <footer class="footer text-muted text-center mt-5 pt-3 border-top">
         <div class="container">
-            &copy; 2026 - Universidad Mesoamericana - Ingeniería de Software
+            &copy;  Universidad Mesoamericana - Ingeniería de Software
         </div>
     </footer>
 

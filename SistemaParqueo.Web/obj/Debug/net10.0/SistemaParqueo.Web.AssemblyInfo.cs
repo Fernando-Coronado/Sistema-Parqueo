@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("SistemaParqueo.Web")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+e3f87c5f3368b6099f4e698711210a3908a9abac")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+d529e6a065ac98913e1e479398b2d888655f1397")]
 [assembly: System.Reflection.AssemblyProductAttribute("SistemaParqueo.Web")]
 [assembly: System.Reflection.AssemblyTitleAttribute("SistemaParqueo.Web")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

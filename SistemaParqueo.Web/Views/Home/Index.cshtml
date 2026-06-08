@@ -5,13 +5,13 @@
 
 <div class="container mt-4">
     <div class="row bg-light p-4 rounded shadow-sm border mb-4 text-center">
-        <h1 class="display-5 text-primary fw-bold">⚡ Control de Parqueo</h1>
-        <p class="lead text-muted mb-0">Universidad Mesoamericana - Gestión de Operaciones en Tiempo Real</p>
+        <h1 class="display-5 text-primary fw-bold"> Control de Parqueo</h1>
+        <p class="lead text-muted mb-0">Gestión de Operaciones</p>
     </div>
 
     <div class="row mb-3">
         <div class="col d-flex justify-content-between align-items-center">
-            <h4 class="text-secondary mb-0">📌 Últimos 10 Vehículos Registrados</h4>
+            <h4 class="text-secondary mb-0"> Últimos 10 Vehículos Registrados</h4>
             <a asp-controller="Ticket" asp-action="Generar" class="btn btn-success fw-bold">+ Registrar Nueva Entrada</a>
         </div>
     </div>
@@ -19,14 +19,14 @@
     @if (TempData["Error"] != null)
     {
         <div class="alert alert-danger alert-dismissible fade show" role="alert">
-            <strong>⚠️ Error:</strong> @TempData["Error"]
+            <strong> Error:</strong> @TempData["Error"]
             <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
         </div>
     }
     @if (TempData["Exito"] != null)
     {
         <div class="alert alert-success alert-dismissible fade show" role="alert">
-            <strong>✅ Éxito:</strong> @TempData["Exito"]
+            <strong> Éxito:</strong> @TempData["Exito"]
             <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
         </div>
     }
@@ -47,24 +47,24 @@
                     @foreach (var ticket in Model)
                     {
                         <tr>
-                            <td class="fw-bold text-dark">🎫 @ticket.CodigoUnico</td>
+                            <td class="fw-bold text-dark"> @ticket.CodigoUnico</td>
                             <td class="text-uppercase font-monospace fw-bold">@ticket.PlacaVehiculo</td>
                             <td>@ticket.FechaEntrada.ToString("dd/MM/yyyy")</td>
                             <td>
                                 @if (ticket.Estado == "Activo")
                                 {
-                                    <span class="badge bg-warning text-dark px-3 py-2">🚗 Adentro (Activo)</span>
+                                    <span class="badge bg-warning text-dark px-3 py-2"> Adentro (Activo)</span>
                                 }
                                 else
                                 {
-                                    <span class="badge bg-success px-3 py-2">✅ Cobrado (Q @ticket.MontoCobrado.ToString("F2"))</span>
+                                    <span class="badge bg-success px-3 py-2">Cobrado (Q @ticket.MontoCobrado.ToString("F2"))</span>
                                 }
                             </td>
                             <td class="text-center">
                                 @if (ticket.Estado == "Activo")
                                 {
                                     <a asp-controller="Ticket" asp-action="Cobrar" asp-route-codigoTicket="@ticket.CodigoUnico" class="btn btn-sm btn-danger fw-bold text-white px-3">
-                                        💰 Ir a Cobrar
+                                         Ir a Cobrar
                                     </a>
                                 }
                                 else
